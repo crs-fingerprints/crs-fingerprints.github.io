@@ -1,0 +1,23 @@
+# CRS Fingerprints
+
+> One-page companion site to "Training Leaves Traces: Centered Residual Signatures for Language Model Lineage Verification" (Aman Singh Thakur and Rayan Khoury; EACL 2027; arXiv 2608.14929). Centered Residual Signatures (CRS) compare the weights of two compatible residual checkpoints and return a symmetric lineage score, calibrated against independently trained models. Nothing is computed on the site; every number comes from the data files below: measured scores from the paper's result files, plus exact scores computed for this site (scorer "site-exact", definition in meta.site_exact) for every other pair of compatible models.
+
+How to read the data:
+- "related" = shares weight ancestry (score above tau, the largest score of an independent model against the same reference; paper Eq. 8). "shared-init" (same initial weights, trained separately) is a kind of related. "unrelated" = independently initialized; distilled students are unrelated.
+- The score is symmetric and gives no direction. `declared_base` is release metadata; report it as declared.
+- White-box only; compatible residual architectures only.
+- Prefer edges with `primary: true`. Report `score_type` and `source`. One edge (pythia-160m vs chess = 0.101) comes only from the paper text; edges with scorer "CRS as in laundering_llm" were measured on suspects with permuted hidden units (`measured_on`).
+- Edges with scorer "site-exact" were computed for this site with the paper's method (width map for different widths), outside the paper. Verdict "inconclusive" means far above the independent models but below 0.05; treat it as unknown. Always prefer a paper edge for the same pair.
+- Tested so far: 17 model families, 100 public model checkpoints, 2,850 scored model pairs (every pair of compatible models). A "family" on the site is a model line: LLaMA-2 includes its 13B, Qwen covers Qwen1.5 and Qwen2.5, Pythia-160M includes its re-seeds.
+- Only public checkpoints are included. The authors' toy and synthetic benchmark models are left out of this site.
+
+## Data
+- [data/catalog.json](data/catalog.json): meta (field conventions), families, models (69 public checkpoints), edges (paper scores plus site-computed exact scores), headlines.
+- data/models/<id>.json: one model plus every edge that touches it, e.g. [data/models/mistral-7b.json](data/models/mistral-7b.json)
+- [arXiv:2608.14929](https://arxiv.org/abs/2608.14929): the paper (PDF at https://arxiv.org/pdf/2608.14929, append #page=N).
+
+## Page
+- [index.html](index.html): one page. Sections: #compare (deep link: index.html#compare?a=<id>&b=<id>), #atlas (radial lineage web around one model, distance from the centre = 1 - CRS score; deep link: index.html#atlas?m=<id>), #paper, #cite, #soon.
+
+## Not available yet
+- Code to fingerprint your own models, more models, and extensions to other laundering attacks, cross-family and closed models.

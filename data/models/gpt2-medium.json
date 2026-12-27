@@ -1,0 +1,1 @@
+{"model":{"id":"gpt2-medium","repo":"openai-community/gpt2-medium","revision":"6dcaa7a952","revision_note":"10-char prefix from paper Table 8","family":"gpt2","role":"base","declared_base":null,"params":379988992,"L":24,"d":1024,"note":"Pairing only."},"edges":[]}

@@ -1,0 +1,1 @@
+{"model":{"id":"convnext-tiny","repo":null,"family":"vision","role":"base","declared_base":null,"note":"torchvision convnext_tiny; not in the paper; public via torchvision, not the HF Hub. Pairing only."},"edges":[]}

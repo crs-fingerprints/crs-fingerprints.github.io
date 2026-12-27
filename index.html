@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Centered Residual Signatures · CRS Fingerprints</title>
+<meta name="description" content="Centered Residual Signatures (CRS) tell from the weights alone whether two open-weight language models share ancestry. Companion to Thakur & Khoury, EACL 2027.">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='4' cy='4' r='2.6' fill='%232f9e44'/%3E%3Ccircle cx='12' cy='4' r='1.6' fill='%23d6336c'/%3E%3Ccircle cx='4' cy='12' r='1.2' fill='%23d6336c'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%232f9e44'/%3E%3C/svg%3E">
+<script>try { if (localStorage.getItem("crs-theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) { }</script>
+<link rel="stylesheet" href="css/site.css?v=38">
+</head>
+<body>
+<header class="wrap masthead" id="top">
+  <button type="button" class="theme-btn" id="themeBtn" aria-pressed="false">Dark</button>
+  <h1>Centered Residual Signatures</h1>
+  <p class="byline">Aman Singh Thakur and Rayan Khoury · EACL Main Conference 2027 · <a href="https://arxiv.org/abs/2608.14929" rel="noopener">arXiv:2608.14929</a></p>
+  <p class="motto">Open Weights to build <span class="red">Trustworthy AI</span></p>
+  <p class="tested">CRS has been successfully tested on <b><span id="nFam">17</span> model families</b>, <b><span id="nCkpt">100</span> public model checkpoints</b> and <b><span id="nPairs">2,850</span> model pairs</b>.</p>
+</header>
+
+<main>
+<!-- 1. Hero -->
+<section class="wrap hero-sec" aria-label="What CRS is">
+  <div class="hero">
+    <div>
+      <p class="lede">In <cite>Training Leaves Traces: Centered Residual Signatures for Language Model Lineage Verification</cite>, we show that training leaves a trace in every residual block. Multiply a block’s two weight matrices, M = W<sub>out</sub>W<sub>in</sub>, and training puts a strong identity component into that product in every model, related or not. Centered Residual Signature (CRS) removes the shared component and keeps what remains, a signature specific to one checkpoint, then compares signatures block by block and calibrates against independently trained models, using the weights alone. On public models it separates LLaMA-2’s SFT, RLHF and continued-pretraining descendants from <b>7</b> independently trained models of the same shape, gives distilled students no credit for imitation, stays unchanged under hidden-unit permutations and reciprocal rescalings, and runs <b>76× faster</b> than the nearest robust baseline under permutation on GPT-2.</p>
+      <p><a class="deep" href="#paper">Deep dive on the paper ↓</a></p>
+    </div>
+    <figure class="dm" id="heroPrint"></figure>
+  </div>
+</section>
+
+<hr class="sec">
+<!-- 2. Compare -->
+<section class="wrap" id="compare" aria-labelledby="h-compare">
+  <h2 id="h-compare">Compare two models</h2>
+  <p class="muted narrow">Pick two public models. The score is symmetric: a match says the two share weight ancestry, not which came first. Where the paper measured a pair you see its score; every other pair of compatible models was scored for this site with the paper’s method, and is marked as such.</p>
+  <form class="pickers" id="pickers" onsubmit="return false">
+    <fieldset class="side"><legend>Model A</legend>
+      <label class="field">Family<select id="famA"></select></label>
+      <label class="field">Model<select id="selA"></select></label>
+    </fieldset>
+    <button type="button" class="swap" id="swap" aria-label="Swap model A and model B">⇄</button>
+    <fieldset class="side"><legend>Model B</legend>
+      <label class="field">Family<select id="famB"></select></label>
+      <label class="field">Model<select id="selB"></select></label>
+    </fieldset>
+    <button type="button" class="swap reset" id="reset">Reset</button>
+  </form>
+  <div class="result" id="result" aria-live="polite"></div>
+</section>
+
+<hr class="sec">
+<!-- 3. Lineage atlas -->
+<section class="wrap" id="atlas" aria-labelledby="h-atlas">
+  <h2 id="h-atlas">Lineage Atlas SpiderWeb</h2>
+  <p class="muted narrow">Each web puts one model in the centre and hangs every model of the same residual architecture on its own thread, at a distance of 1 − CRS score. First, the base model of each family; click one to explore it below.</p>
+  <div class="web-grid" id="webGrid"></div>
+  <h3 class="explore-h" id="atlasExplore">Put any model in the centre</h3>
+  <form class="web-pick" onsubmit="return false"><fieldset class="side"><legend class="sr-only">Model at the centre</legend>
+    <label class="field">Family<select id="atlasFam"></select></label>
+    <label class="field">Model<select id="atlasSel"></select></label>
+  </fieldset></form>
+  <div class="web-panel" id="atlasPanel" aria-live="polite"></div>
+</section>
+
+<hr class="sec">
+<!-- 4. About the paper -->
+<section class="wrap" id="paper" aria-labelledby="h-paper">
+  <h2 id="h-paper">About the Paper</h2>
+  <p class="muted narrow">The main results in three parts. Every figure and table link opens the paper on <a href="https://arxiv.org/abs/2608.14929" rel="noopener">arXiv</a> at that page.</p>
+  <div class="numbers" id="numbers"></div>
+  <ol class="points">
+    <li class="point">
+      <h3 class="pt-h">1. CRS compared with other state-of-the-art methods</h3>
+      <div>
+        <p class="muted">Existing ways to check whether two models share weights each fail somewhere: hashes break after any weight change, model cards rely on an honest distributor, watermarks must be inserted before release, behavioral tests need data and forward passes, and raw weight similarity breaks when hidden units are reordered (<a data-ref="Table 1">Table 1</a>). On clean benchmarks several weight-space methods reach AUROC 1.00 like CRS, but when a checkpoint is laundered by permuting and rescaling its hidden units, the raw baselines collapse; only CRS and Re-Basin+scale stay at 1.00, and CRS runs 76× faster than Re-Basin+scale on GPT-2 (<a data-ref="Table 3">Table 3</a>, <a data-ref="Table 5">Table 5</a>).</p></div>
+      <div>
+        <table class="simple t1"><caption>Table 1: Why retroactive lineage verification is hard. (<a data-ref="Table 1">arXiv</a>)</caption>
+          <thead><tr><th>Method</th><th>Key limitation</th></tr></thead>
+          <tbody>
+            <tr><td>Crypto Hash</td><td>Breaks after any weight change</td></tr>
+            <tr><td>Metadata/Logs</td><td>Requires honest distributor</td></tr>
+            <tr><td>Watermarking</td><td>Must insert before release</td></tr>
+            <tr><td>Behavioral (CKA, etc.)</td><td>Needs data and forward passes</td></tr>
+            <tr><td>Weight Similarity</td><td>Breaks under reparameterization</td></tr>
+            <tr><td>Re-Basin</td><td>O(d³) alignment per pair</td></tr>
+            <tr class="ours"><td>CRS (Ours)</td><td>Similar residual architectures</td></tr>
+          </tbody></table>
+        <details class="numbers-more"><summary>Show the numbers (Tables 3 and 5)</summary><div id="baselines"></div></details>
+      </div>
+    </li>
+    <li class="point wide">
+      <div class="narrow"><h3>2. How it works</h3></div>
+      <div class="sub">
+        <div class="narrow"><h4>a. Training leaves a trace in every residual block</h4>
+          <p class="muted">Multiply a block’s output and input weights and the product M = W<sub>out</sub>W<sub>in</sub> has a concentrated trace. It is absent at initialization, emerges during training, and needs the skip connection: a network without one stays random. It holds in all six language-model families tested, where it recovers every block’s pairing (<a data-ref="Table 2">Table 2</a>, <a data-ref="Fig. 1">Fig. 1a–b</a>).</p></div>
+        <figure><img src="img/fig1ab.png" width="1500" height="895" loading="lazy" alt="Figure 1 (a) and (b). (a) A residual block: input x passes through W_in and W_out and is added back through a skip connection; the branch product is M = W_out W_in and its trace concentration is s(M) = |tr M| / ||M||_F. (b) Score matrices over training: a ResNet develops a bright diagonal by epoch 200, while PlainNet without skip connections stays random."><figcaption>Figure 1 (a) and (b) (<a data-ref="Fig. 1">arXiv</a>).</figcaption></figure>
+      </div>
+      <div class="sub">
+        <div class="narrow"><h4>b. The source is gradient coupling, not dynamical isometry</h4>
+          <p class="muted">The two weight matrices of a residual branch are the two ends of one correction, so their updates are coupled through the same branch, and small coordinated corrections pile up along the identity. Individual gradients are not diagonal (their diagonality stays near 0.15) while the weight score climbs to about 4; shuffling gradients across blocks cuts the fingerprint by 68%, and injecting synthetic identity-aligned updates builds it with no backpropagation at all (<a data-ref="Fig. 2">Fig. 2</a>). The alternative, dynamical isometry, predicts more orthogonal Jacobians after training, but trained GPT-2 Jacobians are 5–12× less orthogonal than at initialization (<a data-ref="Sec. 3.2">Sec. 3.2</a>, <a data-ref="Table 16">Table 16</a>).</p></div>
+        <figure><img src="img/fig2_gradient_coupling.png" width="2349" height="753" loading="lazy" alt="Figure 2. Left: gradient diagonality stays low and falls while the weight score rises to about 4. Middle: shuffling gradients across blocks lowers the trace concentration from about 4 to under 2. Right: injecting synthetic diagonal updates raises trace concentration from 0 to between 7 and 11."><figcaption>Figure 2 (<a data-ref="Fig. 2">arXiv</a>).</figcaption></figure>
+      </div>
+      <div class="sub">
+        <div class="narrow"><h4>c. Centered residual signatures</h4>
+          <p class="muted">Because every trained model has the identity component, it cannot tell relatives from strangers: as a lineage score, trace concentration alone reaches AUROC 0.417 (<a data-ref="Fig. 7">Fig. 7</a>). CRS removes it and keeps the traceless remainder of each block, compares those signatures block by block, and calls a pair related only if it beats every independently trained model against the same reference, the null threshold τ. Fine-tuned, quantized, noised and pruned descendants land well above τ; independent, re-initialized and distilled models fall at or below it (<a data-ref="Fig. 1">Fig. 1c</a>, <a data-ref="Eq. 8">Eq. 8</a>).</p></div>
+        <figure class="fig-c"><img src="img/fig1c.png" width="900" height="805" loading="lazy" alt="Figure 1 (c). Lineage scores on the 159-pair MLP benchmark: fine-tuned, quantized and weight-noise descendants near 1.0, pruned descendants between 0.45 and 1.0, and independent, random-init and distilled models at or below the threshold tau near 0.1."><figcaption>Figure 1 (c) (<a data-ref="Fig. 1">arXiv</a>).</figcaption></figure>
+      </div>
+    </li>
+    <li class="point">
+      <h3 class="pt-h">3. CRS resists checkpoint laundering and knowledge distillation</h3>
+      <div>
+        <p class="muted"><b>Laundering</b> changes a checkpoint’s weights without changing what it computes. Permuting or reciprocally rescaling hidden units cancels inside every branch product, so on public LLaMA-2, Llama-3.1, Mistral and Qwen2.5 derivatives the score changes by less than 10⁻⁷ while weight cosine loses over 93% of its signal (<a data-ref="Table 6">Table 6</a>). Permuting the residual stream itself lowers AUROC to 0.39 on GPT-2, but one extra matching step undoes it and AUROC returns to 1.00 (<a data-ref="Table 9">Table 9</a>, <a data-ref="App. B.3">App. B.3</a>). A gradient-based attack on small MLPs can push a descendant into the null range, at a cost of 1.5% utility, and 12% to go below every null (<a data-ref="Table 21">Table 21</a>, <a data-ref="App. D.7">App. D.7</a>).</p>
+        <p class="muted"><b>Distillation</b> trains a student from fresh weights to imitate a teacher. Students reach 79% top-1 agreement, 1.4 points more than independent training, yet score about 0.002, inside the range of independent models (<a data-ref="Fig. 6">Fig. 6</a>, <a data-ref="App. D.5">App. D.5</a>).</p>
+        <p class="faint small">Still open: rotate-and-slice compression, which changes the residual basis block by block (<a data-ref="Limitations">Limitations</a>).</p></div>
+      <figure><img src="img/fig_gpt2_lineage_benchmark.png" width="1558" height="619" loading="lazy" alt="Figure 6. (a) GPT-2 benchmark lineage scores by transformation: quantized, LoRA, fine-tuned and pruned descendants near 1.0; distilled students and independent models near 0, under the max null of 0.004. (b) Distilled students reach about 79% top-1 agreement with the teacher yet score below 0.003."><figcaption>Figure 6 (<a data-ref="Fig. 6">arXiv</a>).</figcaption></figure>
+    </li>
+  </ol>
+</section>
+
+<!-- 5. Cite -->
+<section class="wrap" id="cite" aria-labelledby="h-cite">
+  <h2 id="h-cite">Cite</h2>
+  <div class="bib"><pre id="bibtex">@inproceedings{thakur2027traces,
+  title         = {Training Leaves Traces: Centered Residual Signatures for Language Model Lineage Verification},
+  author        = {Thakur, Aman Singh and Khoury, Rayan},
+  booktitle     = {Proceedings of EACL 2027},
+  year          = {2027},
+  eprint        = {2608.14929},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2608.14929}
+}</pre><button type="button" class="btn" id="copyBib">Copy</button></div>
+</section>
+
+<!-- 6. Coming soon -->
+<section class="wrap" id="soon" aria-labelledby="h-soon">
+  <h2 id="h-soon">Coming soon</h2>
+  <p class="muted narrow">Where we want to take this next. If one of these is close to your work, we would like to hear from you.</p>
+  <ol class="roadmap">
+    <li><svg class="glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2"/><circle cx="12" cy="6" r="1.2"/><circle cx="18" cy="6" r="2.4"/><circle cx="6" cy="12" r="1.4"/><circle cx="12" cy="12" r="2.4"/><circle cx="18" cy="12" r="1"/><circle cx="6" cy="18" r="2.4"/><circle cx="12" cy="18" r="1"/><circle cx="18" cy="18" r="1.8"/></svg>
+      <div><h3>More models</h3><p>Fingerprints for more of the open-weight models people build on, starting with the most-used bases.</p></div></li>
+    <li><svg class="glyph line" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg>
+      <div><h3>Code to verify your own models</h3><p>An open-source tool that fingerprints a checkpoint on your own machine and compares it with others.</p></div></li>
+    <li><svg class="glyph line" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12l-3-3M21 17H9l3 3M15 7l4 0M5 17l4 0"/></svg>
+      <div><h3>Testing other ways of laundering models</h3><p>Stress tests against new ways of disguising a model’s weights, such as rotating or slicing the residual stream.</p></div></li>
+    <li><svg class="glyph line" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="3"/><rect x="15" y="9" width="6" height="6" rx="1"/><path d="M9 12h6"/></svg>
+      <div><h3>Cross-family lineage</h3><p>Tracing shared weights between models with different architectures, which CRS cannot compare today.</p></div></li>
+    <li><svg class="glyph line" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+      <div><h3>Closed models</h3><p>Ways to check lineage when the weights are not public, which the current method needs.</p></div></li>
+  </ol>
+  <div class="cta">
+    <a class="cta-btn" href="mailto:singh96aman@gmail.com,rkhoury@alum.mit.edu?subject=CRS%20Fingerprints">Write to us</a>
+    <span class="muted small"><a href="mailto:singh96aman@gmail.com">singh96aman@gmail.com</a> · <a href="mailto:rkhoury@alum.mit.edu">rkhoury@alum.mit.edu</a></span>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <div class="row">
+    <span>Aman Singh Thakur &amp; Rayan Khoury · EACL Main Conference 2027 · <a href="https://arxiv.org/abs/2608.14929" rel="noopener">arXiv:2608.14929</a></span>
+    <span>Preview build</span>
+  </div>
+</footer>
+
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p class="wrap">The comparison, the Lineage Atlas and the fingerprints need JavaScript. The paper is on <a href="https://arxiv.org/abs/2608.14929">arXiv</a>.</p></noscript>
+<script src="js/common.js?v=8"></script>
+<script src="js/app.js?v=42"></script>
+</body>
+</html>

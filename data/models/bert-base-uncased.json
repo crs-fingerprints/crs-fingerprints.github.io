@@ -1,0 +1,1 @@
+{"model":{"id":"bert-base-uncased","repo":"google-bert/bert-base-uncased","revision":"86b5e09344","revision_note":"10-char prefix from paper Table 8","family":"bert","role":"base","declared_base":null,"L":12,"note":"Pairing only (Table 2)."},"edges":[]}

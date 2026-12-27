@@ -1,0 +1,1 @@
+{"model":{"id":"whisper-base","repo":"openai/whisper-base","revision":"e37978b90c","revision_note":"10-char prefix from paper Table 8","family":"whisper","role":"base","declared_base":null,"L":12,"d":512,"h":2048,"note":"Pairing only (Table 24)."},"edges":[]}

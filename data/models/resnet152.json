@@ -1,0 +1,1 @@
+{"model":{"id":"resnet152","repo":null,"revision":"IMAGENET1K_V2","family":"vision","role":"base","declared_base":null,"note":"torchvision resnet152; public via torchvision, not the HF Hub. Pairing only."},"edges":[]}

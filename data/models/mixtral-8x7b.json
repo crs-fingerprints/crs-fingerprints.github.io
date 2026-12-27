@@ -1,0 +1,1 @@
+{"model":{"id":"mixtral-8x7b","repo":"mistralai/Mixtral-8x7B-v0.1","family":"mixtral","role":"base","declared_base":null,"L":32,"d":4096,"h":14336,"note":"MoE pairing study only (rq2_moe_mixtral.json); no lineage edge; not in the paper."},"edges":[]}

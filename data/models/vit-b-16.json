@@ -1,0 +1,1 @@
+{"model":{"id":"vit-b-16","repo":null,"revision":"IMAGENET1K_V1","family":"vision","role":"base","declared_base":null,"note":"torchvision vit_b_16; public via torchvision, not the HF Hub. Pairing only."},"edges":[]}
