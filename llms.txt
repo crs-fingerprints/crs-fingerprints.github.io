@@ -2,6 +2,8 @@
 
 > One-page companion site to "Training Leaves Traces: Centered Residual Signatures for Language Model Lineage Verification" (Aman Singh Thakur and Rayan Khoury; EACL 2027; arXiv 2608.14929). Centered Residual Signatures (CRS) compare the weights of two compatible residual checkpoints and return a symmetric lineage score, calibrated against independently trained models. Nothing is computed on the site; every number comes from the data files below: measured scores from the paper's result files, plus exact scores computed for this site (scorer "site-exact", definition in meta.site_exact) for every other pair of compatible models.
 
+Site: https://crs-fingerprints.github.io/ · Data: https://crs-fingerprints.github.io/data/catalog.json · Paper: https://arxiv.org/abs/2608.14929
+
 How to read the data:
 - "related" = shares weight ancestry (score above tau, the largest score of an independent model against the same reference; paper Eq. 8). "shared-init" (same initial weights, trained separately) is a kind of related. "unrelated" = independently initialized; distilled students are unrelated.
 - The score is symmetric and gives no direction. `declared_base` is release metadata; report it as declared.

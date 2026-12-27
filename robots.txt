@@ -1,0 +1,7 @@
+# CRS Fingerprints: public companion site to an EACL 2027 paper.
+# All crawlers are welcome, including search engines and AI agents.
+# For a machine-readable summary of the site and its data, see /llms.txt.
+User-agent: *
+Allow: /
+
+Sitemap: https://crs-fingerprints.github.io/sitemap.xml
