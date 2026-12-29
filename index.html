@@ -9,7 +9,7 @@
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='4' cy='4' r='2.6' fill='%232f9e44'/%3E%3Ccircle cx='12' cy='4' r='1.6' fill='%23d6336c'/%3E%3Ccircle cx='4' cy='12' r='1.2' fill='%23d6336c'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%232f9e44'/%3E%3C/svg%3E">
 <script>try { if (localStorage.getItem("crs-theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) { }</script>
-<link rel="stylesheet" href="css/site.css?v=38">
+<link rel="stylesheet" href="css/site.css?v=40">
 </head>
 <body>
 <header class="wrap masthead" id="top">
@@ -56,7 +56,15 @@
 <!-- 3. Lineage atlas -->
 <section class="wrap" id="atlas" aria-labelledby="h-atlas">
   <h2 id="h-atlas">Centered Residual Signature Lineage SpiderWeb</h2>
-  <p class="muted narrow">Each web puts the base model in the centre and hangs every model of the same residual architecture on its own thread, at a distance of 1 − CRS score.</p>
+  <p class="muted narrow">Each web puts the base model in the centre and hangs every model of the same residual architecture on its own thread, at a distance of 1 − CRS score. Families are grouped in sectors, ordered clockwise from 12 o’clock from most to least related.</p>
+  <div class="legend web-key-top" aria-label="How to read the webs">
+    <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5.5" fill="var(--accent)"/></svg>related: blue dot on a blue spoke</span>
+    <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.6"/></svg>shared initialization</span>
+    <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(--surface)" stroke="var(--ink-3)" stroke-width="1.6"/></svg>inconclusive</span>
+    <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="var(--null)"/></svg>not related: grey dot on the outer strand</span>
+    <span><svg width="26" height="12" aria-hidden="true"><path d="M2 9Q13 2 24 9" fill="none" stroke="var(--accent)" stroke-width="1.4" opacity=".6"/></svg>thread: strongest link between two surrounding models</span>
+    <span><svg width="22" height="14" aria-hidden="true"><rect x="1" y="2" width="20" height="10" rx="2" fill="var(--accent-soft)"/></svg>shaded sector: one model family</span>
+  </div>
   <div class="web-grid" id="webGrid"></div>
   <h3 class="explore-h" id="atlasExplore">Put any model in the centre</h3>
   <form class="web-pick" onsubmit="return false"><fieldset class="side"><legend class="sr-only">Model at the centre</legend>
@@ -168,6 +176,6 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p class="wrap">The comparison, the Lineage SpiderWeb and the fingerprints need JavaScript. The paper is on <a href="https://arxiv.org/abs/2608.14929">arXiv</a>.</p></noscript>
 <script src="js/common.js?v=8"></script>
-<script src="js/app.js?v=43"></script>
+<script src="js/app.js?v=45"></script>
 </body>
 </html>

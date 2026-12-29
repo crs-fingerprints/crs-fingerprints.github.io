@@ -201,6 +201,7 @@
   }
   /* the web: the centre model in the middle, every same-architecture model on its own spoke,
      distance from the centre = 1 - CRS score (linear), so relatives sit close and strangers on the rim. */
+  var WEB_UID = 0;
   var WS = 1040, WC = WS / 2, WR0 = 92, WR1 = 310;
   function wrad(s) { return WR0 + (WR1 - WR0) * (1 - Math.max(0, Math.min(1, s || 0))); }
   function f1(v) { return v.toFixed(1); }
@@ -208,8 +209,18 @@
     var lid = LINE_OF[c], li = LINES.map(function (l) { return l.id; }), start = li.indexOf(lid);
     var lineRank = function (id) { return (li.indexOf(LINE_OF[id]) - start + li.length) % li.length; };
     var catIdx = {}; X.D.models.forEach(function (m, i) { catIdx[m.id] = i; });
-    // spokes grouped by family, starting with the centre's own family just right of the top
-    var nodes = R.filter(function (r) { return r.e; }).slice().sort(function (p, q) { return lineRank(p.id) - lineRank(q.id) || catIdx[p.id] - catIdx[q.id]; });
+    // Reading order, clockwise from 12 o'clock: the centre's own family first, then the other
+    // families from most to least related (by their strongest score to the centre), and inside
+    // each family the closest model first, so a family's arc curves smoothly in toward the hub.
+    var scored = R.filter(function (r) { return r.e; });
+    var famBest = {};
+    // only real links count: a family with no related, shared-init or inconclusive model keeps the
+    // fixed catalog order (its best score is noise around 0.001 and would reshuffle per centre)
+    scored.forEach(function (r) { if (r.kind === "unrelated") return; var f = LINE_OF[r.id]; famBest[f] = Math.max(famBest[f] == null ? -1 : famBest[f], r.e.score); });
+    var famKey = function (id) { var f = LINE_OF[id]; return f === lid ? Infinity : famBest[f] == null ? -1 : famBest[f]; };
+    var nodes = scored.slice().sort(function (p, q) {
+      return (famKey(q.id) - famKey(p.id)) || (lineRank(p.id) - lineRank(q.id)) || (q.e.score - p.e.score) || (catIdx[p.id] - catIdx[q.id]);
+    });
     var n = nodes.length, o = [], N = n + 3, step = 2 * Math.PI / N;
     // Angles: the three thread slots around 12 o'clock stay empty for the scale labels. The rest
     // of the circle is shared out by need: a label at radius r needs about 17/r radians, so models
@@ -239,6 +250,19 @@
       return d + "Z";
     }
     o.push('<svg class="atlas-web' + (mini ? " mini" : "") + '" viewBox="0 0 ' + WS + " " + WS + '" role="group" aria-label="' + esc("Lineage web of " + nm(c) + ": " + n + " models; distance from the centre is 1 minus the CRS score") + '">');
+    // family sectors: consecutive spokes of one family, shaded on alternate families
+    var runs = [];
+    nodes.forEach(function (r, i) {
+      var f = LINE_OF[r.id], last = runs[runs.length - 1];
+      if (last && last.f === f) last.j = i; else runs.push({ f: f, i: i, j: i });
+    });
+    runs.forEach(function (rn) { rn.a0 = A[rn.i] - wid[rn.i] / 2; rn.a1 = A[rn.j] + wid[rn.j] / 2; });
+    function sector(r0, r1, a0, a1) {
+      var big = a1 - a0 > Math.PI ? 1 : 0, p0 = P(r0, a0), p1 = P(r1, a0), p2 = P(r1, a1), p3 = P(r0, a1);
+      return "M" + f1(p0[0]) + " " + f1(p0[1]) + "L" + f1(p1[0]) + " " + f1(p1[1]) + "A" + r1 + " " + r1 + " 0 " + big + " 1 " + f1(p2[0]) + " " + f1(p2[1]) +
+        "L" + f1(p3[0]) + " " + f1(p3[1]) + "A" + r0 + " " + r0 + " 0 " + big + " 0 " + f1(p0[0]) + " " + f1(p0[1]) + "Z";
+    }
+    runs.forEach(function (rn, k) { if (k % 2 === 0) o.push('<path class="fam-sector" d="' + sector(WR0, WR1, rn.a0, rn.a1) + '"/>'); });
     // radial threads, hub to frame, one per model plus the three empty ones at the top
     for (var j = 0; j < SLOTS.length; j++) { var t = P(WR1 + 14, SLOTS[j]); o.push('<line class="thread" x1="' + WC + '" y1="' + WC + '" x2="' + f1(t[0]) + '" y2="' + f1(t[1]) + '"/>'); }
     o.push('<path class="hub-zone" d="' + silk(wrad(1), 0.04) + '"/>');
@@ -248,6 +272,26 @@
     if (!mini) [[1, "score 1"], [0.75, "0.75"], [0.5, "0.5"], [0.25, "0.25"], [0, "score 0"]].forEach(function (x) {
       o.push('<text class="ring-label" x="' + WC + '" y="' + f1(WC - wrad(x[0]) - 5) + '" text-anchor="middle">' + x[1] + "</text>");
     });
+    // family names, curved along the inside of the outer strand, where only a few weak
+    // relatives ever sit. Drawn only where the arc is long enough; text on the lower half runs
+    // the other way round so it is never upside down.
+    if (!mini) {
+      var RL = WR1 - 15;
+      runs.forEach(function (rn) {
+        var name = (lineById(rn.f) || {}).name || rn.f, len = RL * (rn.a1 - rn.a0), need = name.length * 7.6 + 12;
+        if (len < need) return;
+        // skip the name where a model's radial label would run through it (relatives inside the rim)
+        for (var q = rn.i; q <= rn.j; q++) {
+          var rr = wrad(nodes[q].e.score), lab = 14 + 7.9 * (nm(nodes[q].id).length + (nodes[q].kind !== "unrelated" ? 7 : 0));
+          if (rr + 11 < RL + 9 && rr + lab > RL - 9) return;
+        }
+        var mid = (rn.a0 + rn.a1) / 2, h = Math.min((rn.a1 - rn.a0) / 2, need / RL / 2 + 0.05);
+        var lo = Math.sin(mid) > 0.15, b0 = lo ? mid + h : mid - h, b1 = lo ? mid - h : mid + h, q0 = P(RL, b0), q1 = P(RL, b1);
+        var id = "fam" + (++WEB_UID);
+        o.push('<path id="' + id + '" d="M' + f1(q0[0]) + " " + f1(q0[1]) + "A" + RL + " " + RL + " 0 0 " + (lo ? 0 : 1) + " " + f1(q1[0]) + " " + f1(q1[1]) + '" fill="none"/>' +
+          '<text class="fam-label" dominant-baseline="central"><textPath href="#' + id + '" startOffset="50%" text-anchor="middle">' + esc(name) + "</textPath></text>");
+      });
+    }
     var pos = {};
     nodes.forEach(function (r, i) { pos[r.id] = P(wrad(r.e.score), ang(i)); });
     // threads between surrounding models that are related to each other. Only the strongest links are drawn:

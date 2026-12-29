@@ -561,3 +561,9 @@ html[data-theme="dark"] .point img { filter: brightness(.94); }
 html[data-theme="dark"] .web-card:hover, html[data-theme="dark"] .web-card:focus-visible { box-shadow: 0 6px 22px rgba(0,0,0,.45); }
 html[data-theme="dark"] .toast { box-shadow: 0 6px 22px rgba(0,0,0,.5); }
 @media (max-width: 640px) { .theme-btn { top: 10px; right: 12px; } .masthead { padding-top: 64px; } }
+
+/* ---- round 15: family sectors and labels on the web; legend at the top of the section ---- */
+.atlas-web .fam-sector { fill: var(--accent-soft); opacity: .5; }
+.atlas-web .fam-label { font: 700 13px var(--sans); fill: var(--ink-2); letter-spacing: .03em; paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.atlas-web.mini .fam-sector { opacity: .6; }
+.web-key-top { justify-content: center; margin: 18px auto 0; max-width: 900px; }
