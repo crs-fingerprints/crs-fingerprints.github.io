@@ -42,7 +42,6 @@
     if (isSite(e)) return "Exact CRS score computed for this site with the paper\u2019s method" + (e.map === "identity" ? "" : " and width map (App. F)") + "; not reported in the paper.";
     var src = String(e.source || "");
     if (/^training-leaves-traces\/paper\//.test(src)) return "Value from the paper\u2019s text.";
-    if (/outside paper/.test(src)) return "Recomputed outside the paper.";
     if (e.note && /Earlier run/.test(e.note)) return "From an earlier run; not reported in the paper.";
     if (/^CRS as/.test(e.scorer)) return "Scored on a copy with shuffled hidden units, which CRS ignores (" + C.refLink("Table 6") + ").";
     var t = src.match(/Table \d+/);
@@ -125,24 +124,40 @@
   function lineById(id) { return LINES.filter(function (l) { return l.id === id; })[0]; }
   // Families grouped by architecture: CRS only compares models within one group.
   var ARCH_GROUP = { llama: "LLaMA-style (SwiGLU, RMSNorm)", neox: "GPT-NeoX (Pythia)" };
-  function fillFamily(sel, lid) {
+  // `allow` (optional): only these model ids are offered; families with none of them are left out.
+  function allowed(l, allow) { return allow ? l.models.filter(function (id) { return allow[id]; }) : l.models; }
+  function fillFamily(sel, lid, allow) {
     sel.innerHTML = ["llama", "neox"].map(function (g) {
-      var ls = LINES.filter(function (l) { return COMP[l.models[0]] === g; });
-      return ls.length ? '<optgroup label="' + esc(ARCH_GROUP[g]) + '">' + ls.map(function (l) { return '<option value="' + esc(l.id) + '"' + (l.id === lid ? " selected" : "") + ">" + esc(l.name) + " (" + l.models.length + ")</option>"; }).join("") + "</optgroup>" : "";
+      var ls = LINES.filter(function (l) { return COMP[l.models[0]] === g && allowed(l, allow).length; });
+      return ls.length ? '<optgroup label="' + esc(ARCH_GROUP[g]) + '">' + ls.map(function (l) { return '<option value="' + esc(l.id) + '"' + (l.id === lid ? " selected" : "") + ">" + esc(l.name) + " (" + allowed(l, allow).length + ")</option>"; }).join("") + "</optgroup>" : "";
     }).join("");
   }
-  function fillModels(sel, lid, val) {
-    sel.innerHTML = lineById(lid).models.map(function (id) { return '<option value="' + esc(id) + '"' + (id === val ? " selected" : "") + ">" + esc(nm(id)) + "</option>"; }).join("");
+  function fillModels(sel, lid, val, allow) {
+    sel.innerHTML = allowed(lineById(lid), allow).map(function (id) { return '<option value="' + esc(id) + '"' + (id === val ? " selected" : "") + ">" + esc(nm(id)) + "</option>"; }).join("");
   }
   // Put model id into a (family, model) select pair.
-  function pick(famId, selId, id) { var lid = LINE_OF[id]; fillFamily(document.getElementById(famId), lid); fillModels(document.getElementById(selId), lid, id); }
+  function pick(famId, selId, id, allow) { var lid = LINE_OF[id]; fillFamily(document.getElementById(famId), lid, allow); fillModels(document.getElementById(selId), lid, id, allow); }
   // Family changed: keep the model if it is in the family, otherwise take the family's first model.
-  function famChanged(famId, selId, avoid) {
-    var lid = document.getElementById(famId).value, ms = lineById(lid).models;
+  function famChanged(famId, selId, avoid, allow) {
+    var lid = document.getElementById(famId).value, ms = allowed(lineById(lid), allow);
     var first = ms.filter(function (id) { return id !== avoid; })[0] || ms[0];
-    fillModels(document.getElementById(selId), lid, first);
+    fillModels(document.getElementById(selId), lid, first, allow);
   }
-  function setPair(a, b) { pick("famA", "selA", a); pick("famB", "selB", b); }
+  // Compare offers only combinations that have a score: Model A is any model with at least one
+  // scored partner, Model B any model scored against A. If B has no score with A, B moves to a
+  // scored partner, first from B's family, then from A's family, then the first one in the list.
+  var HAS_PAIR = null;
+  function partnersOf(a) { var o = {}; MODELS.forEach(function (m) { if (m.id !== a && PAIRS[key(a, m.id)]) o[m.id] = 1; }); return o; }
+  function setPair(a, b) {
+    if (!HAS_PAIR) { HAS_PAIR = {}; MODELS.forEach(function (m) { if (Object.keys(partnersOf(m.id)).length) HAS_PAIR[m.id] = 1; }); }
+    if (!HAS_PAIR[a]) a = DEFAULT[0];
+    var ok = partnersOf(a);
+    if (!ok[b]) {
+      var from = function (lid) { return lid ? (lineById(lid).models.filter(function (id) { return ok[id]; })[0]) : null; };
+      b = from(LINE_OF[b]) || from(LINE_OF[a]) || MODELS.map(function (m) { return m.id; }).filter(function (id) { return ok[id]; })[0];
+    }
+    pick("famA", "selA", a, HAS_PAIR); pick("famB", "selB", b, ok);
+  }
   function hashPair() {
     var m = location.hash.match(/^#compare\?a=([^&]+)&b=([^&]+)/);
     if (!m) return null;
@@ -539,9 +554,13 @@
     buildLines(); buildComp();
     var p = hashPair() || DEFAULT;
     setPair(p[0], p[1]);
-    ["selA", "selB"].forEach(function (id) { document.getElementById(id).addEventListener("change", function () { renderCompare("user"); }); });
+    var val = function (id) { return document.getElementById(id).value; };
+    // A new Model A re-filters Model B to A's scored partners.
+    document.getElementById("selA").addEventListener("change", function () { setPair(val("selA"), val("selB")); renderCompare("user"); });
+    document.getElementById("selB").addEventListener("change", function () { renderCompare("user"); });
     // A family change picks that family's first model that is not already on the other side.
-    [["famA", "selA", "selB"], ["famB", "selB", "selA"]].forEach(function (x) { document.getElementById(x[0]).addEventListener("change", function () { famChanged(x[0], x[1], document.getElementById(x[2]).value); renderCompare("user"); }); });
+    document.getElementById("famA").addEventListener("change", function () { famChanged("famA", "selA", val("selB"), HAS_PAIR); setPair(val("selA"), val("selB")); renderCompare("user"); });
+    document.getElementById("famB").addEventListener("change", function () { famChanged("famB", "selB", val("selA"), partnersOf(val("selA"))); renderCompare("user"); });
     document.getElementById("swap").addEventListener("click", function () { var a = document.getElementById("selA").value; setPair(document.getElementById("selB").value, a); renderCompare("user"); });
     document.getElementById("reset").addEventListener("click", function () {
       setPair(DEFAULT[0], DEFAULT[1]); renderCompare("reset");
