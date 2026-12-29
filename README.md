@@ -96,8 +96,9 @@ does not compare them. Pairs can be linked directly, for example
 - **A grid of webs:** one spider web for the base model of each family.
 - **An interactive web for any model:** that model sits in the centre, and every model of the same architecture hangs on
   its own thread at a distance of **1 − CRS score**. Relatives sit close to the hub and strangers on the outer strand.
-  Threads between surrounding models show their strongest links, so families appear as clusters. Click any model to put
-  it in the centre.
+  Each family sits in its own shaded sector. Reading clockwise from 12 o'clock, the centre's own family comes first, then
+  the families most related to it, with the closest model first inside each family. Threads between surrounding models
+  show their strongest links. Click any model to put it in the centre.
 - **Trace concentration:** each model's trace concentration per block, the identity component that CRS removes.
 - **The full table:** every score for the centre model.
 
