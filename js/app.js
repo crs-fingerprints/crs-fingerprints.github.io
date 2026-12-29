@@ -351,7 +351,8 @@
     return '<aside class="web-side"><ul class="web-key">' +
       '<li><svg width="26" height="14" aria-hidden="true"><circle cx="13" cy="7" r="6" fill="var(--ink)"/></svg>model in the centre</li>' +
       items.filter(function (x) { return has[x[0]]; }).map(function (x) { return '<li><svg width="26" height="14" aria-hidden="true"><g transform="translate(6 0)">' + x[1] + "</g></svg>" + x[2] + "</li>"; }).join("") +
-      '<li><svg width="26" height="14" aria-hidden="true"><path d="M2 11Q13 3 24 11" fill="none" stroke="var(--accent)" stroke-width="1.4" opacity=".6"/></svg>thread: strongest link between two of the surrounding models</li></ul>' +
+      '<li><svg width="26" height="14" aria-hidden="true"><path d="M2 11Q13 3 24 11" fill="none" stroke="var(--accent)" stroke-width="1.4" opacity=".6"/></svg>thread: strongest link between two of the surrounding models</li>' +
+      '<li><svg width="26" height="14" aria-hidden="true"><rect x="2" y="2" width="22" height="10" rx="2" fill="var(--accent-soft)"/></svg>shaded sector: one model family</li></ul>' +
       '<p class="web-dist">Distance from the centre is <span class="nw">1 \u2212 CRS score</span></p></aside>';
   }
   function size(p) { return p == null ? null : p >= 1e9 ? (p / 1e9).toFixed(1) + "B params" : (p / 1e6).toFixed(0) + "M params"; }
@@ -386,7 +387,73 @@
     }
     if (push && history.replaceState) history.replaceState(null, "", "#atlas?m=" + encodeURIComponent(id));
   }
-  // Small multiples: the base model of every family with more than one model, each as its own web.
+  // ---- Model Trees: one small card per family base. Relatives sit at their true distance
+  // (inner disc = score 1, dashed ring = score 0), joined by a strongest-link spanning tree so
+  // chains show; every family with no relative of the base is one grey packet on the ring.
+  var TREE_STOP = { hf: 1, base: 1, eleuther: 1, pythia160m: 1 };
+  function relName(name, baseName) {  // drop the tokens a relative shares with the base
+    var bt = {}; baseName.toLowerCase().split(/[-_ ]+/).forEach(function (t) { bt[t] = 1; });
+    return name.split(/[-_ ]+/).filter(function (t) { var l = t.toLowerCase(); return !bt[l] && !TREE_STOP[l]; }).join("-") || name;
+  }
+  function fitName(s, room, score) { var mx = Math.max(4, Math.floor((room - 7.1 * (score.length + 1)) / 7.8)); return s.length > mx ? s.slice(0, mx - 1) + "\u2026" : s; }
+  function treeSVG(id, R) {
+    var W = 372, H = 312, CX = 186, CY = 152, R0 = 18, R1 = 62, LR = R1 + 9, GAP = 14.5, baseName = nm(id);
+    var rad = function (s) { return R0 + (R1 - R0) * (1 - Math.max(0, Math.min(1, s))); };
+    var P = function (r, a) { return [CX + r * Math.cos(a), CY + r * Math.sin(a)]; };
+    var rel = R.filter(function (r) { return r.e && r.kind !== "unrelated"; });
+    // strongest-link tree over base + relatives (Kruskal on the pair scores that are not "unrelated")
+    var nodes = [{ id: id }].concat(rel), cand = [];
+    for (var i = 0; i < nodes.length; i++) for (var j = i + 1; j < nodes.length; j++) {
+      var L = PAIRS[key(nodes[i].id, nodes[j].id)]; if (!L) continue; var b = best(L);
+      if (b.verdict && b.verdict !== "unrelated") cand.push([b.score, i, j]);
+    }
+    cand.sort(function (p, q) { return q[0] - p[0]; });
+    var uf = nodes.map(function (_, k) { return k; }), adj = nodes.map(function () { return []; }), edges = [];
+    var rt = function (x) { while (uf[x] !== x) x = uf[x] = uf[uf[x]]; return x; };
+    cand.forEach(function (c) { var a = rt(c[1]), b2 = rt(c[2]); if (a === b2) return; uf[a] = b2; edges.push(c); adj[c[1]].push([c[2], c[0]]); adj[c[2]].push([c[1], c[0]]); });
+    // angular order: depth-first walk from the base, strongest branch first, so linked relatives sit side by side
+    var order = [], seen = { 0: 1 };
+    (function walk(k) { adj[k].sort(function (p, q) { return q[1] - p[1]; }).forEach(function (x) { if (seen[x[0]]) return; seen[x[0]] = 1; order.push(x[0]); walk(x[0]); }); })(0);
+    nodes.forEach(function (_, k) { if (k && !seen[k]) order.push(k); });
+    // packets: the unrelated models, one per family line, in catalog order
+    var pk = {}, fams = [], li = LINES.map(function (l) { return l.id; });
+    R.forEach(function (r) { if (r.kind !== "unrelated") return; var f = LINE_OF[r.id]; if (!pk[f]) { pk[f] = { n: 0, mx: 0 }; fams.push(f); } pk[f].n++; pk[f].mx = Math.max(pk[f].mx, r.e.score); });
+    fams.sort(function (a, b2) { return li.indexOf(a) - li.indexOf(b2); });
+    // relatives get a wedge clockwise from 12 o'clock, packets share the rest of the ring
+    var nr = order.length, relSpan = nr ? Math.min(Math.PI * 1.35, Math.max(0.5, nr * 0.36)) : 0, start = -Math.PI / 2 + 0.12;
+    order.forEach(function (k, n) { var q = nodes[k]; q.a = nr === 1 ? start + 0.2 : start + relSpan * n / Math.max(1, nr - 1); q.p = P(rad(q.e.score), q.a); });
+    nodes[0].p = [CX, CY];
+    var pStart = start + relSpan + (nr ? 0.32 : 0), pEnd = start + 2 * Math.PI - 0.2, np = fams.length;
+    fams.forEach(function (f, n) { var q = pk[f]; q.a = np === 1 ? (pStart + pEnd) / 2 : pStart + (pEnd - pStart) * (n + 0.5) / np; q.p = P(R1, q.a); q.r = 2 + 1.25 * Math.sqrt(q.n); });
+    // labels just outside the ring on each spoke, pushed apart vertically on each side
+    var labs = [];
+    order.forEach(function (k) { var q = nodes[k]; labs.push({ a: q.a, ax: q.p, name: relName(nm(q.id), baseName), score: fmt(q.e.score), cls: "tn" }); });
+    fams.forEach(function (f) { var q = pk[f]; if (q.n >= 2 || np <= 8) labs.push({ a: q.a, ax: q.p, txt: esc((LINE_NAME[f] || f) + " \u00D7" + q.n), cls: "tp", rr: q.r }); });
+    labs.forEach(function (l) {
+      var p = P(LR + (l.rr || 0), l.a); l.side = Math.cos(l.a) >= 0 ? 1 : -1; l.x = p[0] + l.side * 3; l.y = p[1];
+      if (l.name != null) l.txt = "<tspan>" + esc(fitName(l.name, l.side > 0 ? W - 2 - l.x : l.x - 2, l.score)) + '</tspan><tspan class="sc"> ' + esc(l.score) + "</tspan>";
+    });
+    [1, -1].forEach(function (sd) {
+      var S = labs.filter(function (l) { return l.side === sd; }).sort(function (p, q) { return p.y - q.y; });
+      for (var n = 1; n < S.length; n++) if (S[n].y < S[n - 1].y + GAP) S[n].y = S[n - 1].y + GAP;
+      var over = S.length ? S[S.length - 1].y - (H - 8) : 0;
+      if (over > 0) { S.forEach(function (l) { l.y -= over; }); for (var m = S.length - 2; m >= 0; m--) if (S[m].y > S[m + 1].y - GAP) S[m].y = S[m + 1].y - GAP; }
+    });
+    var o = ['<svg class="tree" viewBox="0 0 ' + W + " " + H + '" aria-hidden="true" focusable="false">'];
+    o.push('<circle cx="' + CX + '" cy="' + CY + '" r="' + R1 + '" fill="none" stroke="var(--rule)" stroke-dasharray="2 3"/><circle cx="' + CX + '" cy="' + CY + '" r="' + R0 + '" fill="var(--accent-soft)" stroke="var(--rule)" stroke-width=".8"/>');
+    labs.forEach(function (l) { o.push('<path d="M' + f1(l.ax[0]) + " " + f1(l.ax[1]) + "L" + f1(l.x - l.side * 2) + " " + f1(l.y) + '" stroke="var(--rule)" stroke-width=".7" fill="none"/>'); });
+    edges.forEach(function (c) { var p = nodes[c[1]].p, q = nodes[c[2]].p; o.push('<line x1="' + f1(p[0]) + '" y1="' + f1(p[1]) + '" x2="' + f1(q[0]) + '" y2="' + f1(q[1]) + '" stroke="var(--accent)" stroke-width="' + (0.6 + 2 * c[0]).toFixed(2) + '" opacity=".75" stroke-linecap="round"/>'); });
+    fams.forEach(function (f) { var q = pk[f]; o.push('<circle cx="' + f1(q.p[0]) + '" cy="' + f1(q.p[1]) + '" r="' + f1(q.r) + '" fill="var(--null)" opacity=".75"/>'); });
+    order.forEach(function (k) {
+      var v = nodes[k].kind, p = nodes[k].p, fill = v === "related" ? "var(--accent)" : "var(--surface)", st = v === "related" ? "var(--surface)" : v === "inconclusive" ? "var(--ink-3)" : "var(--accent)";
+      o.push('<circle cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="3.8" fill="' + fill + '" stroke="' + st + '" stroke-width="1.4"/>');
+    });
+    o.push('<circle cx="' + CX + '" cy="' + CY + '" r="5.5" fill="var(--ink)"/>');
+    labs.forEach(function (l) { o.push('<text class="' + l.cls + '" x="' + f1(l.x) + '" y="' + f1(l.y + 3) + '" text-anchor="' + (l.side > 0 ? "start" : "end") + '">' + l.txt + "</text>"); });
+    o.push("</svg>");
+    return o.join("");
+  }
+  // Small multiples: the base model of every family with more than one model, each as its own tree.
   // Families left out of the base-model grid only (they stay in the pickers, in Compare and on
   // every web). MiniCPM5 is hidden for now so the grid stays an even 4 x 3; bring it back when
   // more families make the grid uneven anyway.
@@ -399,14 +466,14 @@
     document.getElementById("webGrid").innerHTML = bases.map(function (b) {
       var R = rowsFor(b.id), rel = R.filter(function (r) { return relKind(r.kind); }), un = R.filter(function (r) { return r.kind === "unrelated"; }).length;
       var inc = R.filter(function (r) { return r.kind === "inconclusive"; }).length;
-      return '<a class="web-card" href="#atlas?m=' + encodeURIComponent(b.id) + '" data-base="' + esc(b.id) + '" aria-label="' + esc(b.line.name + ": " + nm(b.id) + " in the centre, " + rel.length + " related. Open below") + '">' +
-        '<span class="wc-t">' + esc(b.line.name) + '</span><span class="wc-m">' + esc(nm(b.id)) + "</span>" + webSVG(b.id, R, true) +
+      return '<a class="web-card" href="#atlas?m=' + encodeURIComponent(b.id) + '" data-base="' + esc(b.id) + '" aria-label="' + esc(b.line.name + ": " + nm(b.id) + " in the centre, " + rel.length + " related, " + un + " not related. Open in the SpiderWeb below") + '">' +
+        '<span class="wc-t">' + esc(b.line.name) + '</span><span class="wc-m">' + esc(nm(b.id)) + "</span>" + treeSVG(b.id, R) +
         '<span class="wc-s"><b' + (rel.length ? "" : ' class="none"') + ">" + rel.length + " related</b> \u00B7 " + un + " not related" + (inc ? " \u00B7 " + inc + " inconclusive" : "") + "</span></a>";
     }).join("");
     document.getElementById("webGrid").addEventListener("click", function (ev) {
       var a = ev.target.closest && ev.target.closest("a.web-card"); if (!a) return;
       ev.preventDefault(); selectAtlas(a.getAttribute("data-base"), true);
-      document.getElementById("atlasExplore").scrollIntoView();
+      document.getElementById("atlas").scrollIntoView();
     });
   }
   function renderAtlas() {
