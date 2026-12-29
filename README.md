@@ -79,7 +79,7 @@ came first.
 
 ## What this website does
 
-The site applies CRS to **100 public checkpoints from 17 model families** and shows **all 2,850 same-architecture pairs**.
+The site applies CRS to **125 public checkpoints from 17 model families** and shows **all 4,900 same-architecture pairs**.
 Every score comes from the weights; nothing is computed in your browser.
 
 ### Compare two models
@@ -104,8 +104,9 @@ does not compare them. Pairs can be linked directly, for example
 ### Where the scores come from
 - **From the paper:** scores the paper measured are shown as reported.
 - **Computed for this site:** every other pair of compatible models, scored with the paper's method (the same
-  centering, block matching, width map and null calibration), and marked as such. This covers the 45 checkpoints added
-  after the paper: OLMo-3, IBM Granite, Falcon3, DeepSeek 7B, SmolLM, MiniCPM5 and Qwen3.
+  centering, block matching, width map and null calibration), and marked as such. This covers the 70 checkpoints added
+  after the paper: six new families (OLMo-3, IBM Granite, Falcon3, DeepSeek 7B, SmolLM, MiniCPM5), Qwen3, and 25 public
+  fine-tunes of Llama-3.1-8B, Llama-2-7B, Qwen2.5-1.5B and DeepSeek-Math-7B (Tulu, Hermes-3, NuminaMath and others).
 - **Coordinate-matched:** for a few equal-width pairs, the coordinate-matching step was also applied, to catch residual
   coordinates that were reordered (App. B.3). These are marked separately.
 - **Site verdict rules:**
@@ -123,6 +124,10 @@ does not compare them. Pairs can be linked directly, for example
 | [DeepSeek-LLM-7B vs DeepSeek-Coder-7B-v1.5](https://crs-fingerprints.github.io/#compare?a=deepseek-llm-7b&b=deepseek-coder-7b-v1.5) | 0.245 | Continued pretraining on 2T tokens, as its model card states |
 | [DeepSeek-Coder-7B-v1.5 vs DeepSeek-Math-7B](https://crs-fingerprints.github.io/#compare?a=deepseek-coder-7b-v1.5&b=deepseek-math-7b) | 0.575 | Math model initialized from the coder (DeepSeekMath paper) |
 | [OLMo-3-7B vs OLMo-3-7B-Instruct](https://crs-fingerprints.github.io/#compare?a=olmo3-7b&b=olmo3-7b-instruct) | 0.926 | Base → SFT → DPO → Instruct, each declared on Hugging Face |
+| [Llama-3.1-8B vs Tulu-3-8B](https://crs-fingerprints.github.io/#compare?a=llama31-8b&b=tulu3-8b) | 0.998 | A full SFT → DPO → RL post-training recipe |
+| [Qwen2.5-1.5B-Instruct vs TinySwallow-1.5B](https://crs-fingerprints.github.io/#compare?a=qwen2.5-1.5b-instruct&b=tinyswallow-1.5b) | 0.925 | Trained by knowledge distillation (TAID); Qwen2.5-1.5B-Instruct is its declared base |
+| [Qwen2.5-1.5B vs Qwen2.5-Math-1.5B](https://crs-fingerprints.github.io/#compare?a=qwen2.5-1.5b&b=qwen2.5-math-1.5b) | 0.183 | Heavy math pretraining wears the signature down, far above the null |
+| [Qwen2.5-Math-1.5B vs DeepSeek-R1-Distill-Qwen-1.5B](https://crs-fingerprints.github.io/#compare?a=qwen2.5-math-1.5b&b=r1-distill-qwen-1.5b) | 0.959 | R1 distillation on top of Qwen2.5-Math |
 | [Llama-2-7B vs OpenLLaMA-7B](https://crs-fingerprints.github.io/#compare?a=llama2-7b&b=openllama-7b) | 0.0001 | Same architecture and shape, trained independently: not related |
 
 Explore the webs at [crs-fingerprints.github.io/#atlas](https://crs-fingerprints.github.io/#atlas).
@@ -130,10 +135,10 @@ Explore the webs at [crs-fingerprints.github.io/#atlas](https://crs-fingerprints
 ### Models on the site
 | Family | Checkpoints | Family | Checkpoints |
 |---|---|---|---|
-| LLaMA-2 (incl. 13B, CodeLlama, Vicuna) | 5 | OLMo-3 | 7 |
-| Llama-3.1 (incl. Minitron, R1-Distill) | 5 | IBM Granite (3.x, 4.x) | 7 |
+| LLaMA-2 (incl. 13B, CodeLlama, Vicuna, Tulu-2, Orca-2) | 10 | OLMo-3 | 7 |
+| Llama-3.1 (incl. Minitron, R1-Distill, Tulu-3, Hermes-3) | 13 | IBM Granite (3.x, 4.x) | 7 |
 | Mistral (incl. SOLAR) | 3 | Falcon3 | 6 |
-| Qwen (1.5, 2.5, 3) | 11 | DeepSeek 7B (LLM, Coder, Math) | 5 |
+| Qwen (1.5, 2.5, 3, incl. Coder, Math, TinySwallow) | 18 | DeepSeek 7B (LLM, Coder, Math, NuminaMath, DART-Math) | 10 |
 | OpenLLaMA | 2 | SmolLM (1, 2, 3) | 8 |
 | Baichuan | 2 | MiniCPM5 | 5 |
 | LLM360 Amber, InternLM, Yi, TinyLlama | 1 each | Pythia-160M (incl. re-seeds, RLHF and chess fine-tunes) | 30 |
