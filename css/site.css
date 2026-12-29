@@ -580,3 +580,6 @@ svg.tree .tp { font-size: 11.5px; fill: var(--ink-3); }
 @media (max-width: 1180px) { .tree-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 900px) { .tree-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .tree-grid { grid-template-columns: minmax(0, 1fr); } .tree-grid .web-card { max-width: 420px; width: 100%; margin: 0 auto; } }
+#trees > p.muted.narrow { max-width: 100ch; }
+#trees .web-key-top { max-width: none; gap: 8px 20px; }
+@media (min-width: 1000px) { #trees .web-key-top { flex-wrap: nowrap; white-space: nowrap; } }

@@ -9,7 +9,7 @@
 <link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='4' cy='4' r='2.6' fill='%232f9e44'/%3E%3Ccircle cx='12' cy='4' r='1.6' fill='%23d6336c'/%3E%3Ccircle cx='4' cy='12' r='1.2' fill='%23d6336c'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%232f9e44'/%3E%3C/svg%3E">
 <script>try { if (localStorage.getItem("crs-theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) { }</script>
-<link rel="stylesheet" href="css/site.css?v=41">
+<link rel="stylesheet" href="css/site.css?v=43">
 </head>
 <body>
 <header class="wrap masthead" id="top">
@@ -56,13 +56,13 @@
 <!-- 3. Model Trees and Model SpiderWeb -->
 <section class="wrap" id="trees" aria-labelledby="h-trees">
   <h2 id="h-trees">Centered Residual Signature Model Trees</h2>
-  <p class="muted narrow">One tree per family, with the base model in the centre. Relatives sit at their true distance (inner disc = score 1, dashed ring = score 0), joined by their strongest links, so chains show. Every family with no relative is one grey packet on the ring, sized by how many models it has. Click a tree to open it in the SpiderWeb below.</p>
+  <p class="muted narrow">One tree per family, base model in the centre. Relatives sit at their true distance (inner disc = score 1, dashed ring = 0), joined by their strongest links; each unrelated family is one grey packet. Click a tree to open it in the SpiderWeb.</p>
   <div class="legend web-key-top" aria-label="How to read the trees">
     <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(--accent)"/></svg>related</span>
-    <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/></svg>shared initialization</span>
+    <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5"/></svg>shared init</span>
     <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="var(--surface)" stroke="var(--ink-3)" stroke-width="1.5"/></svg>inconclusive</span>
     <span><svg width="26" height="12" aria-hidden="true"><line x1="2" y1="6" x2="24" y2="6" stroke="var(--accent)" stroke-width="2"/></svg>strongest link (thicker = higher score)</span>
-    <span><svg width="16" height="14" aria-hidden="true"><circle cx="8" cy="7" r="6" fill="var(--null)" opacity=".75"/></svg>packet: an unrelated family (size = number of models)</span>
+    <span><svg width="16" height="14" aria-hidden="true"><circle cx="8" cy="7" r="6" fill="var(--null)" opacity=".75"/></svg>packet: an unrelated family (size = models)</span>
   </div>
   <div class="web-grid tree-grid" id="webGrid"></div>
 </section>
