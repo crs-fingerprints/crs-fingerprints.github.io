@@ -92,13 +92,13 @@ Pairs from different architecture classes (LLaMA-style vs GPT-NeoX/Pythia) are s
 does not compare them. Pairs can be linked directly, for example
 [Mistral-7B vs SOLAR-10.7B](https://crs-fingerprints.github.io/#compare?a=mistral-7b&b=solar-10.7b).
 
-### Centered Residual Signature Model Trees
+### Centered Residual Signature Model Lineage Trees
 A grid of twelve small trees, one per family, with the family's base model in the centre. Relatives sit at their true
 distance (inner disc = score 1, dashed ring = score 0) and are joined by their strongest links, so fine-tuning chains
 show. Every family with no relative of the base is one grey packet on the ring, sized by how many models it has. Click a
 tree to open that model in the SpiderWeb.
 
-### Centered Residual Signature Model SpiderWeb
+### Centered Residual Signature Model Lineage SpiderWeb
 - **An interactive web for any model:** that model sits in the centre, and every model of the same architecture hangs on
   its own thread at a distance of **1 − CRS score**. Relatives sit close to the hub and strangers on the outer strand.
   Each family sits in its own shaded sector. Reading clockwise from 12 o'clock, the centre's own family comes first, then

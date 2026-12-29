@@ -12,12 +12,12 @@
 <meta property="og:title" content="Centered Residual Signatures: trace language-model lineage from the weights alone">
 <meta property="og:description" content="125 public checkpoints, 17 model families, 4,900 model pairs. Compare any two open-weight models and explore their lineage trees. Companion to Thakur &amp; Khoury, EACL 2027.">
 <meta property="og:url" content="https://crs-fingerprints.github.io/">
-<meta property="og:image" content="https://crs-fingerprints.github.io/img/og.png">
+<meta property="og:image" content="https://crs-fingerprints.github.io/img/og.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="627">
-<meta property="og:image:alt" content="Centered Residual Signatures: lineage trees of Llama-3.1, Qwen, DeepSeek and Falcon3 computed from model weights">
+<meta property="og:image:alt" content="Centered Residual Signature Model Lineage Trees of Llama-3.1, Qwen, DeepSeek and Falcon3, computed from model weights alone">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://crs-fingerprints.github.io/img/og.png">
+<meta name="twitter:image" content="https://crs-fingerprints.github.io/img/og.png?v=2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='4' cy='4' r='2.6' fill='%232f9e44'/%3E%3Ccircle cx='12' cy='4' r='1.6' fill='%23d6336c'/%3E%3Ccircle cx='4' cy='12' r='1.2' fill='%23d6336c'/%3E%3Ccircle cx='12' cy='12' r='2.8' fill='%232f9e44'/%3E%3C/svg%3E">
 <script>try { if (localStorage.getItem("crs-theme") === "dark") document.documentElement.setAttribute("data-theme", "dark"); } catch (e) { }</script>
 <link rel="stylesheet" href="css/site.css?v=43">
@@ -64,9 +64,9 @@
 </section>
 
 <hr class="sec">
-<!-- 3. Model Trees and Model SpiderWeb -->
+<!-- 3. Model Lineage Trees and Model Lineage SpiderWeb -->
 <section class="wrap" id="trees" aria-labelledby="h-trees">
-  <h2 id="h-trees">Centered Residual Signature Model Trees</h2>
+  <h2 id="h-trees">Centered Residual Signature Model Lineage Trees</h2>
   <p class="muted narrow">One tree per family, base model in the centre. Relatives sit at their true distance (inner disc = score 1, dashed ring = 0), joined by their strongest links; each unrelated family is one grey packet. Click a tree to open it in the SpiderWeb.</p>
   <div class="legend web-key-top" aria-label="How to read the trees">
     <span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="var(--accent)"/></svg>related</span>
@@ -80,7 +80,7 @@
 
 <hr class="sec">
 <section class="wrap" id="atlas" aria-labelledby="h-atlas">
-  <h2 id="h-atlas">Centered Residual Signature Model SpiderWeb</h2>
+  <h2 id="h-atlas">Centered Residual Signature Model Lineage SpiderWeb</h2>
   <p class="muted narrow">Put any model in the centre. Every model of the same residual architecture hangs on its own thread, at a distance of 1 − CRS score measured from the inner ring. Families are grouped in shaded sectors, ordered clockwise from 12 o’clock from most to least related.</p>
   <form class="web-pick" onsubmit="return false"><fieldset class="side"><legend class="sr-only">Model at the centre</legend>
     <label class="field">Family<select id="atlasFam"></select></label>
@@ -189,8 +189,8 @@
 
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<noscript><p class="wrap">The comparison, the Model Trees, the Model SpiderWeb and the fingerprints need JavaScript. The paper is on <a href="https://arxiv.org/abs/2608.14929">arXiv</a>.</p></noscript>
+<noscript><p class="wrap">The comparison, the Model Lineage Trees, the Model Lineage SpiderWeb and the fingerprints need JavaScript. The paper is on <a href="https://arxiv.org/abs/2608.14929">arXiv</a>.</p></noscript>
 <script src="js/common.js?v=8"></script>
-<script src="js/app.js?v=47"></script>
+<script src="js/app.js?v=48"></script>
 </body>
 </html>

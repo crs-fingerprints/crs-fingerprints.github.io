@@ -387,7 +387,7 @@
     }
     if (push && history.replaceState) history.replaceState(null, "", "#atlas?m=" + encodeURIComponent(id));
   }
-  // ---- Model Trees: one small card per family base. Relatives sit at their true distance
+  // ---- Model Lineage Trees: one small card per family base. Relatives sit at their true distance
   // (inner disc = score 1, dashed ring = score 0), joined by a strongest-link spanning tree so
   // chains show; every family with no relative of the base is one grey packet on the ring.
   var TREE_STOP = { hf: 1, base: 1, eleuther: 1, pythia160m: 1 };

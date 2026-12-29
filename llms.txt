@@ -19,7 +19,7 @@ How to read the data:
 - [arXiv:2608.14929](https://arxiv.org/abs/2608.14929): the paper (PDF at https://arxiv.org/pdf/2608.14929, append #page=N).
 
 ## Page
-- [index.html](index.html): one page. Sections: #compare (deep link: index.html#compare?a=<id>&b=<id>), #trees (Centered Residual Signature Model Trees: one small lineage tree per family base model; relatives at their true distance joined by strongest links, unrelated families as grey packets), #atlas (Centered Residual Signature Model SpiderWeb: a radial lineage web around any model, distance from the inner ring = 1 - CRS score; deep link: index.html#atlas?m=<id>), #paper, #cite, #soon.
+- [index.html](index.html): one page. Sections: #compare (deep link: index.html#compare?a=<id>&b=<id>), #trees (Centered Residual Signature Model Lineage Trees: one small lineage tree per family base model; relatives at their true distance joined by strongest links, unrelated families as grey packets), #atlas (Centered Residual Signature Model Lineage SpiderWeb: a radial lineage web around any model, distance from the inner ring = 1 - CRS score; deep link: index.html#atlas?m=<id>), #paper, #cite, #soon.
 
 ## Not available yet
 - Code to fingerprint your own models, more models, and extensions to other laundering attacks, cross-family and closed models.
